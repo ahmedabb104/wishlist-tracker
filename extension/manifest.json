@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Wishlist Price Checker",
+  "version": "1.0.0",
+  "description": "Checks wishlist prices a few times a day and posts price drops to Discord.",
+  "permissions": ["alarms", "storage", "tabs", "scripting", "offscreen"],
+  "host_permissions": ["https://*/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "Wishlist Price Checker" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "icons": { "128": "icon-128.png" }
+}

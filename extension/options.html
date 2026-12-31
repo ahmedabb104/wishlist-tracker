@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Wishlist Price Checker</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1>Wishlist Price Checker</h1>
+    <p class="sub">Runs every 15 minutes while Chrome is open. Prices are checked about every 4 hours, by whichever laptop gets there first.</p>
+
+    <section>
+      <h2>Status</h2>
+      <div id="status" class="status">Loading…</div>
+      <div class="buttons">
+        <button data-action="runPoll">Read Discord now</button>
+        <button data-action="runCheck">Check all prices now</button>
+        <button data-action="testConnection">Test connection</button>
+      </div>
+      <pre id="output" class="output" hidden></pre>
+    </section>
+
+    <section>
+      <h2>Settings</h2>
+      <p class="hint">Stored only in this laptop's Chrome. See <code>docs/setup.md</code> for where each value comes from.</p>
+      <form id="settings">
+        <label>This laptop's name <input name="deviceName" placeholder="Work MacBook"></label>
+        <fieldset>
+          <legend>Discord</legend>
+          <label>Bot token <input name="discordToken" type="password" autocomplete="off"></label>
+          <label>#wishlist channel ID <input name="wishlistChannelId" inputmode="numeric"></label>
+          <label>#checker-status channel ID <input name="statusChannelId" inputmode="numeric"></label>
+          <label>Her Discord user ID <input name="herUserId" inputmode="numeric"></label>
+          <label>Your Discord user ID <input name="ownerUserId" inputmode="numeric"></label>
+        </fieldset>
+        <fieldset>
+          <legend>GitHub</legend>
+          <label>Token (Gists read/write) <input name="githubToken" type="password" autocomplete="off"></label>
+          <label>Gist ID <span class="row"><input name="gistId"><button type="button" data-action="createGist">Create Gist</button></span></label>
+          <label>Wishlist page address <input name="pageBaseUrl" placeholder="https://yourname.github.io/wishlist/"></label>
+        </fieldset>
+        <div class="buttons">
+          <button type="submit" class="primary">Save</button>
+          <button type="button" data-action="createPageLink">Make her page link</button>
+        </div>
+      </form>
+      <div id="pageLink" class="pagelink" hidden>
+        <p>Her page link (send it to her; anyone with it can see the list and post into #wishlist):</p>
+        <textarea id="pageLinkText" readonly rows="3"></textarea>
+        <button type="button" id="copyLink">Copy link</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Recent activity</h2>
+      <pre id="log" class="log"></pre>
+    </section>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

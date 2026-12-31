@@ -1,0 +1,345 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-31T20:05:00Z",
+  "lastPriceCheckAt": "2026-12-31T20:00:00Z",
+  "lease": {
+    "by": "device-sample-a",
+    "deviceName": "Laptop A",
+    "until": "2026-12-31T20:05:00Z"
+  },
+  "discord": {
+    "lastSeenMessageId": "1000000000000000999"
+  },
+  "checkers": {
+    "device-sample-a": {
+      "name": "Laptop A",
+      "lastSeenAt": "2026-12-31T20:05:00Z"
+    },
+    "device-sample-b": {
+      "name": "Laptop B",
+      "lastSeenAt": "2026-12-30T22:10:00Z"
+    }
+  },
+  "outbox": [],
+  "items": [
+    {
+      "id": "a1b2c3d4",
+      "url": "https://www.zara.com/ca/en/soft-knit-top-p00000001.html?v1=100000001",
+      "store": "Zara",
+      "name": "Soft Knit Top",
+      "image": "https://picsum.photos/seed/wl-knit/400/500",
+      "currency": "CAD",
+      "price": 27.54,
+      "originalPrice": 45.9,
+      "lowestPrice": 27.54,
+      "alertedPrice": 27.54,
+      "pendingPrice": null,
+      "available": true,
+      "addedAt": "2026-12-02T13:55:00Z",
+      "addedVia": "discord",
+      "sourceMessageId": "1000000000000000613",
+      "botReplyId": "1000000000000001613",
+      "lastCheckedAt": "2026-12-31T20:00:00Z",
+      "lastSuccessAt": "2026-12-31T20:00:00Z",
+      "failCount": 0,
+      "lastError": null,
+      "history": [
+        {
+          "t": "2026-12-02T14:00:00Z",
+          "p": 45.9
+        },
+        {
+          "t": "2026-12-26T08:00:00Z",
+          "p": 27.54
+        }
+      ]
+    },
+    {
+      "id": "b2c3d4e5",
+      "url": "https://www.aritzia.com/en/product/sample-barrel-pant/000001.html?color=1001",
+      "store": "Aritzia",
+      "name": "New Helix Barrel Pant",
+      "image": "https://picsum.photos/seed/wl-pant/400/500",
+      "currency": "CAD",
+      "price": 142.2,
+      "originalPrice": 158.0,
+      "lowestPrice": 142.2,
+      "alertedPrice": 142.2,
+      "pendingPrice": null,
+      "available": true,
+      "addedAt": "2026-12-10T17:40:00Z",
+      "addedVia": "discord",
+      "sourceMessageId": "1000000000000000623",
+      "botReplyId": "1000000000000001623",
+      "lastCheckedAt": "2026-12-31T20:00:00Z",
+      "lastSuccessAt": "2026-12-31T20:00:00Z",
+      "failCount": 0,
+      "lastError": null,
+      "history": [
+        {
+          "t": "2026-12-10T18:00:00Z",
+          "p": 158.0
+        },
+        {
+          "t": "2026-12-29T12:00:00Z",
+          "p": 142.2
+        }
+      ]
+    },
+    {
+      "id": "c3d4e5f6",
+      "url": "https://www2.hm.com/en_ca/productpage.0000000001.html",
+      "store": "H&M",
+      "name": "Oversized Wool-Blend Coat with Wide Lapels and Patch Pockets",
+      "image": "https://picsum.photos/seed/wl-coat/400/500",
+      "currency": "CAD",
+      "price": 79.99,
+      "originalPrice": 129.0,
+      "lowestPrice": 79.99,
+      "alertedPrice": 79.99,
+      "pendingPrice": null,
+      "available": true,
+      "addedAt": "2026-11-20T09:30:00Z",
+      "addedVia": "discord",
+      "sourceMessageId": "1000000000000000633",
+      "botReplyId": "1000000000000001633",
+      "lastCheckedAt": "2026-12-31T20:00:00Z",
+      "lastSuccessAt": "2026-12-31T20:00:00Z",
+      "failCount": 0,
+      "lastError": null,
+      "history": [
+        {
+          "t": "2026-11-20T10:00:00Z",
+          "p": 129.0
+        },
+        {
+          "t": "2026-12-08T10:00:00Z",
+          "p": 99.99
+        },
+        {
+          "t": "2026-12-27T10:00:00Z",
+          "p": 79.99
+        }
+      ]
+    },
+    {
+      "id": "d4e5f6a7",
+      "url": "https://www.uniqlo.com/ca/en/products/E000001-000?colorDisplayCode=09",
+      "store": "Uniqlo",
+      "name": "Heattech Cashmere Blend Turtleneck",
+      "image": "https://picsum.photos/seed/wl-turtle/400/500",
+      "currency": "CAD",
+      "price": 39.9,
+      "originalPrice": 39.9,
+      "lowestPrice": 39.9,
+      "alertedPrice": 39.9,
+      "pendingPrice": null,
+      "available": true,
+      "addedAt": "2026-12-28T15:50:00Z",
+      "addedVia": "page",
+      "sourceMessageId": "1000000000000000643",
+      "botReplyId": "1000000000000001643",
+      "lastCheckedAt": "2026-12-31T20:00:00Z",
+      "lastSuccessAt": "2026-12-31T20:00:00Z",
+      "failCount": 0,
+      "lastError": null,
+      "history": [
+        {
+          "t": "2026-12-28T16:00:00Z",
+          "p": 39.9
+        }
+      ]
+    },
+    {
+      "id": "e5f6a7b8",
+      "url": "https://www.gapcanada.ca/browse/product.do?pid=000001",
+      "store": "Gap",
+      "name": "Vintage Soft Wide-Leg Sweatpants",
+      "image": "https://picsum.photos/seed/wl-sweats/400/500",
+      "currency": "CAD",
+      "price": 75.0,
+      "originalPrice": 108.0,
+      "lowestPrice": 69.0,
+      "alertedPrice": 75.0,
+      "pendingPrice": null,
+      "available": true,
+      "addedAt": "2026-11-15T11:20:00Z",
+      "addedVia": "discord",
+      "sourceMessageId": "1000000000000000653",
+      "botReplyId": "1000000000000001653",
+      "lastCheckedAt": "2026-12-31T20:00:00Z",
+      "lastSuccessAt": "2026-12-31T20:00:00Z",
+      "failCount": 0,
+      "lastError": null,
+      "history": [
+        {
+          "t": "2026-11-15T12:00:00Z",
+          "p": 108.0
+        },
+        {
+          "t": "2026-11-28T12:00:00Z",
+          "p": 69.0
+        },
+        {
+          "t": "2026-12-05T12:00:00Z",
+          "p": 75.0
+        }
+      ]
+    },
+    {
+      "id": "f6a7b8c9",
+      "url": "https://www.zara.com/ca/en/faux-leather-bomber-p00000002.html?v1=100000002",
+      "store": "Zara",
+      "name": "Faux Leather Bomber Jacket",
+      "image": "https://picsum.photos/seed/wl-bomber/400/500",
+      "currency": "CAD",
+      "price": 89.9,
+      "originalPrice": 89.9,
+      "lowestPrice": 89.9,
+      "alertedPrice": 89.9,
+      "pendingPrice": null,
+      "available": true,
+      "addedAt": "2026-12-01T08:45:00Z",
+      "addedVia": "discord",
+      "sourceMessageId": "1000000000000000663",
+      "botReplyId": "1000000000000001663",
+      "lastCheckedAt": "2026-12-31T20:00:00Z",
+      "lastSuccessAt": "2026-12-30T08:00:00Z",
+      "failCount": 3,
+      "lastError": "No price found on page",
+      "history": [
+        {
+          "t": "2026-12-01T09:00:00Z",
+          "p": 89.9
+        }
+      ]
+    },
+    {
+      "id": "a7b8c9d0",
+      "url": "https://www2.hm.com/en_ca/productpage.0000000002.html",
+      "store": "H&M",
+      "name": "Ribbed Tank Top",
+      "image": "https://picsum.photos/seed/wl-tank/400/500",
+      "currency": "CAD",
+      "price": 12.99,
+      "originalPrice": 12.99,
+      "lowestPrice": 9.99,
+      "alertedPrice": 12.99,
+      "pendingPrice": null,
+      "available": false,
+      "addedAt": "2026-11-25T09:10:00Z",
+      "addedVia": "discord",
+      "sourceMessageId": "1000000000000000613",
+      "botReplyId": "1000000000000001613",
+      "lastCheckedAt": "2026-12-31T20:00:00Z",
+      "lastSuccessAt": "2026-12-31T20:00:00Z",
+      "failCount": 0,
+      "lastError": null,
+      "history": [
+        {
+          "t": "2026-11-25T10:00:00Z",
+          "p": 12.99
+        },
+        {
+          "t": "2026-12-12T10:00:00Z",
+          "p": 9.99
+        },
+        {
+          "t": "2026-12-20T10:00:00Z",
+          "p": 12.99
+        }
+      ]
+    },
+    {
+      "id": "b8c9d0e1",
+      "url": "https://www.aritzia.com/en/product/sample-contour-longsleeve/000002.html?color=1002",
+      "store": "Aritzia",
+      "name": "Contour Longsleeve",
+      "image": "https://picsum.photos/seed/wl-longsleeve/400/500",
+      "currency": "CAD",
+      "price": 48.0,
+      "originalPrice": 48.0,
+      "lowestPrice": 42.0,
+      "alertedPrice": 48.0,
+      "pendingPrice": null,
+      "available": true,
+      "addedAt": "2026-12-14T14:30:00Z",
+      "addedVia": "discord",
+      "sourceMessageId": "1000000000000000623",
+      "botReplyId": "1000000000000001623",
+      "lastCheckedAt": "2026-12-31T20:00:00Z",
+      "lastSuccessAt": "2026-12-31T20:00:00Z",
+      "failCount": 0,
+      "lastError": null,
+      "history": [
+        {
+          "t": "2026-12-14T15:00:00Z",
+          "p": 42.0
+        },
+        {
+          "t": "2026-12-22T15:00:00Z",
+          "p": 48.0
+        }
+      ]
+    },
+    {
+      "id": "c9d0e1f2",
+      "url": "https://www.uniqlo.com/ca/en/products/E000002-000?colorDisplayCode=31",
+      "store": "Uniqlo",
+      "name": "Souffle Yarn Cardigan",
+      "image": null,
+      "currency": "CAD",
+      "price": null,
+      "originalPrice": null,
+      "lowestPrice": null,
+      "alertedPrice": null,
+      "pendingPrice": null,
+      "available": true,
+      "addedAt": "2026-12-31T19:50:00Z",
+      "addedVia": "page",
+      "sourceMessageId": "1000000000000000633",
+      "botReplyId": "1000000000000001633",
+      "lastCheckedAt": null,
+      "lastSuccessAt": null,
+      "failCount": 0,
+      "lastError": null,
+      "history": []
+    },
+    {
+      "id": "d0e1f2a3",
+      "url": "https://www.gapcanada.ca/browse/product.do?pid=000002",
+      "store": "Gap",
+      "name": "Linen-Blend Shirt",
+      "image": "https://example.invalid/missing-image.jpg",
+      "currency": "CAD",
+      "price": 49.95,
+      "originalPrice": 69.95,
+      "lowestPrice": 49.95,
+      "alertedPrice": 49.95,
+      "pendingPrice": null,
+      "available": true,
+      "addedAt": "2026-12-03T11:00:00Z",
+      "addedVia": "discord",
+      "sourceMessageId": "1000000000000000643",
+      "botReplyId": "1000000000000001643",
+      "lastCheckedAt": "2026-12-31T20:00:00Z",
+      "lastSuccessAt": "2026-12-31T20:00:00Z",
+      "failCount": 0,
+      "lastError": null,
+      "history": [
+        {
+          "t": "2026-12-03T12:00:00Z",
+          "p": 69.95
+        },
+        {
+          "t": "2026-12-18T12:00:00Z",
+          "p": 59.95
+        },
+        {
+          "t": "2026-12-30T12:00:00Z",
+          "p": 49.95
+        }
+      ]
+    }
+  ]
+}

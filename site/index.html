@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>Wishlist</title>
+  <meta name="description" content="Your wishlist with current prices.">
+  <meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Wishlist">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main id="no-config" class="no-config" hidden>
+    <img src="./icon.svg" alt="" width="64" height="64">
+    <h1>Wishlist</h1>
+    <p>Open this page from your personal link.</p>
+    <p class="muted">The link you were sent sets everything up. After that, this page remembers it, so you can add it to your Home Screen.</p>
+  </main>
+
+  <div id="app" hidden>
+    <header class="top">
+      <div class="title-row">
+        <h1>Wishlist</h1>
+        <p id="meta" class="meta" aria-live="polite"></p>
+      </div>
+      <form id="add-form" class="add" autocomplete="off" novalidate>
+        <label class="visually-hidden" for="add-input">Product link</label>
+        <input id="add-input" type="url" inputmode="url" enterkeyhint="go" placeholder="Paste a product link" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button id="add-btn" type="submit" class="btn btn-primary">Add</button>
+      </form>
+      <p id="add-status" class="add-status" role="status" aria-live="polite"></p>
+    </header>
+
+    <p id="banner" class="banner" role="status" hidden></p>
+
+    <section id="controls" class="controls" hidden>
+      <div class="segmented" role="group" aria-label="Sort">
+        <button type="button" data-sort="discount" aria-pressed="true">Biggest discount</button>
+        <button type="button" data-sort="newest" aria-pressed="false">Newest</button>
+      </div>
+      <div id="chips" class="chips" role="group" aria-label="Filter by store" hidden></div>
+    </section>
+
+    <main>
+      <div id="grid" class="grid"></div>
+      <p id="empty" class="empty" hidden></p>
+    </main>
+  </div>
+</body>
+</html>

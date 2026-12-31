@@ -1,0 +1,30 @@
+:root {
+  --bg: #fafaf9; --card: #ffffff; --text: #1c1917; --muted: #78716c; --line: #e7e5e4;
+  --accent: #1c1917; --accent-text: #fff; --ok: #15803d; --bad: #b91c1c;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1c1917; --card: #292524; --text: #f5f5f4; --muted: #a8a29e; --line: #44403c; --accent: #f5f5f4; --accent-text: #1c1917; --ok: #4ade80; --bad: #f87171; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 12px; }
+.sub, .hint { color: var(--muted); margin: 0 0 16px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-top: 18px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 14px 0; padding: 10px 14px 4px; }
+legend { color: var(--muted); padding: 0 6px; }
+label { display: block; margin: 0 0 12px; font-weight: 500; }
+input, textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.row { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+.row input { margin-top: 0; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; white-space: nowrap; }
+button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+button:disabled { opacity: .55; cursor: progress; }
+.status { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
+.status dt { color: var(--muted); }
+.status dd { margin: 0; }
+.ok { color: var(--ok); } .bad { color: var(--bad); }
+.output, .log { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font: 12px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-word; max-height: 360px; overflow: auto; margin: 12px 0 0; }
+.pagelink { margin-top: 16px; }
