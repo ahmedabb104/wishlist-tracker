@@ -104,6 +104,62 @@ function isBlocked(doc) {
 
 const OUT_OF_STOCK = /outofstock|discontinued|soldout/i;
 
+/** A plausible "was" price for current price p: higher, at most 5x; also accepts cents (4590 → 45.90). */
+function asOriginal(v, p) {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  if (n > p && n <= p * 5) return Math.round(n * 100) / 100;
+  if (Number.isInteger(n) && n / 100 > p && n / 100 <= p * 5) return n / 100;
+  return null;
+}
+
+/** Original price from schema.org priceSpecification (StrikethroughPrice / ListPrice). */
+function jsonLdOriginal(offer, p) {
+  for (const spec of [].concat((offer && offer.priceSpecification) || [])) {
+    if (spec && /strikethrough|listprice|msrp/i.test(String(spec.priceType || ""))) {
+      const v = asOriginal(spec.price, p);
+      if (v) return v;
+    }
+  }
+  return null;
+}
+
+// Keys stores use in their page data for the pre-sale price (Shopify compare_at_price, Zara oldPrice, …).
+const ORIGINAL_KEYS = "listPrice|regularPrice|originalPrice|wasPrice|compareAtPrice|compare_at_price|oldPrice|strikethroughPrice|strikeThroughPrice|fullPrice|msrp|previousPrice";
+
+/**
+ * Original price from inline page data, only when it sits close to the current price (so a
+ * recommended product's data isn't picked up). Covers raw HTML where the struck-through price is
+ * only drawn later by JavaScript.
+ */
+function inlineDataOriginal(doc, p) {
+  const cents = String(Math.round(p * 100));
+  const dec = p.toFixed(2).replace(/0$/, "").replace(/\.$/, "");
+  const current = new RegExp(`"[A-Za-z_]*[Pp]rice"\\s*:\\s*"?(?:${dec.replace(".", "\\.")}0?|${cents})(?![\\d.])`, "g");
+  const keyed = new RegExp(`"(?:${ORIGINAL_KEYS})"\\s*:\\s*"?([\\d.]+)`, "g");
+  // Salesforce Commerce stores (e.g. Aritzia): {"price":158,"pricebook":"cad-list-prices"}
+  const listBook = /"price"\s*:\s*([\d.]+)\s*,\s*"pricebook"\s*:\s*"[^"]*list-prices?"/g;
+  const WINDOW = 1500;
+  for (const s of doc.querySelectorAll("script:not([src])")) {
+    const text = s.textContent || "";
+    if (text.length < 20) continue;
+    current.lastIndex = 0;
+    let m;
+    while ((m = current.exec(text))) {
+      const slice = text.slice(Math.max(0, m.index - WINDOW), m.index + WINDOW);
+      for (const re of [keyed, listBook]) {
+        re.lastIndex = 0;
+        let k;
+        while ((k = re.exec(slice))) {
+          const v = asOriginal(k[1], p);
+          if (v) return v;
+        }
+      }
+    }
+  }
+  return null;
+}
+
 /** Alphanumeric pieces of the link (product / colour / size codes), e.g. "1260555031", "08". */
 function linkTokens(pageUrl) {
   let u;
@@ -165,6 +221,7 @@ export function extractProduct(doc, pageUrl) {
       const max = Math.max(...amounts);
       if (max > price && max <= price * 5) { originalPrice = max; break; }
     }
+    if (originalPrice === null) originalPrice = jsonLdOriginal(chosen && chosen.offer, price) ?? inlineDataOriginal(doc, price);
   }
 
   // Available if any size is in stock: of the linked colour when the link names one, else of the

@@ -6,8 +6,12 @@
   <meta name="referrer" content="no-referrer">
   <title>Wishlist</title>
   <meta name="description" content="Your wishlist with current prices.">
-  <meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fbf6f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15121a" media="(prefers-color-scheme: dark)">
+  <script>
+    // Apply a saved light/dark choice before the page paints (no flash).
+    try { var t = localStorage.getItem("wl:theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Wishlist">
@@ -15,8 +19,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon-180.png">
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js"></script>
+  <link rel="stylesheet" href="./style.css?v=__VERSION__">
+  <script type="module" src="./app.js?v=__VERSION__"></script>
 </head>
 <body>
   <main id="no-config" class="no-config" hidden>
@@ -27,11 +31,20 @@
   </main>
 
   <div id="app" hidden>
+    <div class="wash" aria-hidden="true"></div>
     <header class="top">
       <div class="title-row">
-        <h1>Wishlist</h1>
-        <p id="meta" class="meta" aria-live="polite"></p>
+        <div class="title">
+          <p class="kicker">Her</p>
+          <h1>Wishlist</h1>
+          <svg class="swash" viewBox="0 0 150 12" aria-hidden="true">
+            <defs><linearGradient id="swash-gradient" x1="0" x2="1"><stop offset="0" stop-color="#f0776a"/><stop offset="1" stop-color="#b673f0"/></linearGradient></defs>
+            <path d="M2 8 C 30 2, 60 12, 90 6 S 140 4, 148 7" fill="none" stroke="url(#swash-gradient)" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <button id="theme-btn" type="button" class="theme-toggle"></button>
       </div>
+      <p id="meta" class="meta" aria-live="polite"></p>
       <form id="add-form" class="add" autocomplete="off" novalidate>
         <label class="visually-hidden" for="add-input">Product link</label>
         <input id="add-input" type="url" inputmode="url" enterkeyhint="go" placeholder="Paste a product link" autocapitalize="off" autocorrect="off" spellcheck="false">

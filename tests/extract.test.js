@@ -146,3 +146,43 @@ test("everything sold out → unavailable", () => {
   ])}</head><body></body></html>`), "https://shop.example/p/a");
   assert.equal(r.available, false);
 });
+
+// ---------- original price from page data (raw HTML, no struck-through element yet) ----------
+
+const inline = (obj) => `<script>window.__STATE__ = ${JSON.stringify(obj)};</script>`;
+
+test("Shopify compare_at_price in cents next to the price", () => {
+  const r = extractProduct(doc(`<html><head>${ld({ "@type": "Product", name: "Dress", offers: { price: "89.00", priceCurrency: "CAD" } })}
+    ${inline({ product: { variants: [{ id: 1, price: 8900, compare_at_price: 12900 }] } })}</head><body></body></html>`));
+  assert.equal(r.originalPrice, 129);
+});
+
+test("Zara-style oldPrice in cents", () => {
+  const r = extractProduct(doc(`<html><head>${ld({ "@type": "Product", name: "Top", offers: { price: "27.54" } })}
+    ${inline({ detail: { price: 2754, oldPrice: 4590, displayDiscountPercentage: 40 } })}</head><body></body></html>`));
+  assert.equal(r.originalPrice, 45.9);
+});
+
+test("Salesforce list price book (Aritzia-style)", () => {
+  const r = extractProduct(doc(`<html><head>${ld({ "@type": "Product", name: "Pant", offers: { price: "142.2" } })}
+    ${inline({ variants: [{ productId: "1", price: 142.2, tieredPrices: [{ price: 158, pricebook: "cad-list-prices", quantity: 1 }, { price: 142.2, pricebook: "cad-sale-prices" }] }] })}</head><body></body></html>`));
+  assert.equal(r.originalPrice, 158);
+});
+
+test("schema.org StrikethroughPrice", () => {
+  const r = extractProduct(doc(`<html><head>${ld({ "@type": "Product", name: "Coat", offers: { price: "99", priceSpecification: [{ "@type": "UnitPriceSpecification", priceType: "https://schema.org/StrikethroughPrice", price: "149" }] } })}</head><body></body></html>`));
+  assert.equal(r.originalPrice, 149);
+});
+
+test("an original-price field far from the current price (another product) is ignored", () => {
+  const filler = "x".repeat(4000);
+  const r = extractProduct(doc(`<html><head>${ld({ "@type": "Product", name: "Tee", offers: { price: "20" } })}
+    ${inline({ main: { price: 20 }, filler, recs: [{ price: 35, listPrice: 50 }] })}</head><body></body></html>`));
+  assert.equal(r.originalPrice, null);
+});
+
+test("no sale → no original price even if a lower 'previous' number is nearby", () => {
+  const r = extractProduct(doc(`<html><head>${ld({ "@type": "Product", name: "Tee", offers: { price: "20" } })}
+    ${inline({ price: 20, previousPrice: 15 })}</head><body></body></html>`));
+  assert.equal(r.originalPrice, null);
+});

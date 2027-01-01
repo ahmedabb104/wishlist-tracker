@@ -33,10 +33,11 @@ for (const [store, want] of Object.entries(EXPECTED)) {
   });
 }
 
-test("real raw (fetch) HTML: H&M, Zara, Gap readable; Uniqlo needs the tab", { skip: !have && "no snapshots" }, () => {
-  for (const store of ["H&M", "Zara", "Gap"]) {
+test("real raw (fetch) HTML: prices and original prices; Uniqlo needs the tab", { skip: !have && "no snapshots" }, () => {
+  for (const store of ["H&M", "Zara", "Aritzia", "Gap"]) {
     const r = read(snap(store).fetchHtml, snap(store).url);
     assert.equal(r.price, EXPECTED[store].price, store);
+    assert.equal(r.originalPrice, EXPECTED[store].originalPrice, `${store} original price`);
   }
   assert.equal(read(snap("Uniqlo").fetchHtml, snap("Uniqlo").url).price, null);
 });

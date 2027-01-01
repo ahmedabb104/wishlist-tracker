@@ -21,7 +21,7 @@ import {
   buildAddBody,
   buildRemoveBody,
   normaliseState,
-} from "./lib.js";
+} from "./lib.js?v=__VERSION__";
 
 const REFRESH_MS = 5 * 60 * 1000; // unauthenticated GitHub API: 60 requests/hour per IP
 const STALE_ON_RETURN_MS = 60 * 1000;
@@ -115,16 +115,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 // Small outline trash-bin icon, coloured by the button's text colour.
 function trashIcon() {
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("class", "icon");
-  svg.setAttribute("aria-hidden", "true");
-  for (const d of ["M4 7h16", "M10 11v6", "M14 11v6", "M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12", "M9 7V4h6v3"]) {
-    const p = document.createElementNS(SVG_NS, "path");
-    p.setAttribute("d", d);
-    svg.append(p);
-  }
-  return svg;
+  return icon(["M4 7h16", "M10 11v6", "M14 11v6", "M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12", "M9 7V4h6v3"]);
 }
 function sparkline(history) {
   const d = sparklinePath(history, { width: 100, height: 24 });
@@ -140,6 +131,52 @@ function sparkline(history) {
   svg.append(path);
   return svg;
 }
+
+// Generic outline icon from path data, coloured by the surrounding text colour.
+function icon(paths) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  for (const d of paths) {
+    const p = document.createElementNS(SVG_NS, "path");
+    p.setAttribute("d", d);
+    svg.append(p);
+  }
+  return svg;
+}
+const MOON = ["M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"];
+const SUN = ["M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z", "M12 2v2", "M12 20v2", "M4.9 4.9l1.4 1.4", "M17.7 17.7l1.4 1.4", "M2 12h2", "M20 12h2", "M4.9 19.1l1.4-1.4", "M17.7 6.3l1.4-1.4"];
+
+// ---------- light / dark toggle ----------
+// Follows the phone's setting until she taps the toggle; then her choice is remembered.
+const THEME_KEY = "wl:theme";
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const currentTheme = () => document.documentElement.dataset.theme || (darkQuery.matches ? "dark" : "light");
+
+function renderThemeButton() {
+  const btn = document.getElementById("theme-btn");
+  if (!btn) return;
+  const dark = currentTheme() === "dark";
+  btn.replaceChildren(icon(dark ? SUN : MOON), el("span", { text: dark ? "Light" : "Dark" }));
+  btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.setAttribute("content", bg);
+}
+
+function setupThemeToggle() {
+  const btn = document.getElementById("theme-btn");
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem(THEME_KEY, next); } catch { /* private mode */ }
+    renderThemeButton();
+  });
+  darkQuery.addEventListener("change", renderThemeButton);
+  renderThemeButton();
+}
+setupThemeToggle();
 
 const $ = (id) => document.getElementById(id);
 const ui = {
