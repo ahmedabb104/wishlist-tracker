@@ -29,13 +29,13 @@ async function check(res) {
 }
 
 export class Gist {
-  constructor(token, gistId, fetchFn = fetch) {
+  constructor(token, gistId, fetchFn = (...args) => fetch(...args)) {
     this.token = token;
     this.gistId = gistId;
     this.fetchFn = fetchFn;
   }
 
-  static async create(token, fetchFn = fetch) {
+  static async create(token, fetchFn = (...args) => fetch(...args)) {
     const res = await fetchFn(`${API}/gists`, {
       method: "POST",
       headers: { ...headers(token), "Content-Type": "application/json" },

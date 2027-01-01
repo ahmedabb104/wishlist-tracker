@@ -12,7 +12,7 @@ export class DiscordError extends Error {
 }
 
 export class Discord {
-  constructor(token, fetchFn = fetch) {
+  constructor(token, fetchFn = (...args) => fetch(...args)) {
     this.token = token;
     this.fetchFn = fetchFn;
   }

@@ -154,3 +154,24 @@ test("Gist.read follows raw_url when the file is truncated", async () => {
   const s = await g.read();
   assert.equal(s.items.length, 1);
 });
+
+// ---------- default fetch must be called unbound (Chrome throws "Illegal invocation" otherwise) ----------
+
+test("Discord and Gist call the global fetch unbound by default", async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = function strictFetch(url) {
+    if (this !== undefined && this !== globalThis) throw new TypeError("Failed to execute 'fetch': Illegal invocation");
+    return Promise.resolve(
+      String(url).includes("/gists/")
+        ? response(200, { files: { "wishlist.json": { content: "{}", truncated: false } } })
+        : response(200, { id: "bot" })
+    );
+  };
+  try {
+    assert.deepEqual(await new Discord("t").me(), { id: "bot" });
+    const s = await new Gist("t", "g").read();
+    assert.deepEqual(s.items, []);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
