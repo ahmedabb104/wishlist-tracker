@@ -215,6 +215,23 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     testConnection,
     createGist,
     createPageLink,
+    // Diagnostic: what the normal check decides, plus what each path (fetch / tab) sees on its own.
+    testLink: async () => {
+      const url = String(msg.url || "");
+      const viaFetch = async () => {
+        const res = await fetch(url, { credentials: "include", cache: "no-store", signal: AbortSignal.timeout(20000) });
+        return { httpStatus: res.status, ...(await parseHtml(await res.text(), url)) };
+      };
+      try {
+        const result = await checkUrl(url, { fetchFn: fetch, parseHtml, loadInTab });
+        const fetchOnly = await viaFetch().catch((e) => ({ error: e.message }));
+        const tabOnly = await loadInTab(url).then((html) => parseHtml(html, url)).catch((e) => ({ error: e.message }));
+        const brief = (r) => (r.error ? r : { httpStatus: r.httpStatus, price: r.price, available: r.available, stock: r.stock, blocked: r.blocked });
+        return { result, fetchOnly: brief(fetchOnly), tabOnly: brief(tabOnly) };
+      } finally {
+        await closeCheckWindow();
+      }
+    },
     runPoll: () => runTick({ skipCheck: true }),
     runCheck: () => runTick({ forceCheck: true }),
   };

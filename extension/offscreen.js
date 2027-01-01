@@ -5,7 +5,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (!msg || msg.target !== "offscreen" || msg.type !== "extract") return false;
   try {
     const doc = new DOMParser().parseFromString(msg.html || "", "text/html");
-    sendResponse({ result: extractProduct(doc) });
+    sendResponse({ result: extractProduct(doc, msg.url) });
   } catch (e) {
     sendResponse({ error: String(e && e.message ? e.message : e) });
   }

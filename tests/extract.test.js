@@ -77,9 +77,10 @@ test("falls back to og tags for name and image", () => {
   assert.equal(r.image, "https://x/y.jpg");
 });
 
-test("out of stock", () => {
+test("a single whole-item OutOfStock flag is not trusted (Aritzia marks items it sells that way)", () => {
   const r = extractProduct(doc(`<html><head>${ld({ "@type": "Product", name: "x", offers: { price: "50", availability: "http://schema.org/OutOfStock" } })}</head><body></body></html>`));
-  assert.equal(r.available, false);
+  assert.equal(r.available, true);
+  assert.equal(r.stock.trusted, false);
 });
 
 test("meta product:price:amount fallback when there is no JSON-LD", () => {
@@ -102,4 +103,46 @@ test("JSON-LD with @graph and broken blocks", () => {
     </head><body></body></html>`));
   assert.equal(r.price, 49.9);
   assert.equal(r.name, "Pant");
+});
+
+// ---------- variants: one offer per colour+size ----------
+
+const variants = (list) => ld({ "@type": "ProductGroup", name: "Top", hasVariant: list.map(([sku, color, size, price, avail]) => ({
+  "@type": "Product", sku, color, size, offers: { price, priceCurrency: "CAD", availability: `https://schema.org/${avail}` } })) });
+
+test("first variant sold out but other sizes in stock → available", () => {
+  const r = extractProduct(doc(`<html><head>${variants([
+    ["554009045-804-2", "Pearl gray", "S", "27.54", "OutOfStock"],
+    ["554009045-804-3", "Pearl gray", "M", "27.54", "InStock"],
+  ])}</head><body></body></html>`), "https://www.zara.com/ca/en/soft-knit-top-p05536200.html?v1=554009045");
+  assert.equal(r.available, true);
+  assert.deepEqual(r.stock, { inStock: 1, total: 2, trusted: true, labels: ["OutOfStock", "InStock"] });
+});
+
+test("link names a colour: price and stock come from that colour", () => {
+  const html = `<html><head>${variants([
+    ["1260555004001", "Black", "S", "19.99", "OutOfStock"],
+    ["1260555031001", "Red", "S", "12.99", "OutOfStock"],
+    ["1260555031002", "Red", "M", "12.99", "InStock"],
+  ])}</head><body></body></html>`;
+  const r = extractProduct(doc(html), "https://www2.hm.com/en_ca/productpage.1260555031.html");
+  assert.equal(r.price, 12.99);
+  assert.equal(r.available, true);
+  assert.deepEqual(r.stock, { inStock: 1, total: 2, trusted: true, labels: ["OutOfStock", "InStock"] });
+});
+
+test("linked colour sold out in every size → unavailable, even if other colours are in stock", () => {
+  const r = extractProduct(doc(`<html><head>${variants([
+    ["1260555004001", "Black", "S", "19.99", "InStock"],
+    ["1260555031001", "Red", "S", "19.99", "OutOfStock"],
+    ["1260555031002", "Red", "M", "19.99", "OutOfStock"],
+  ])}</head><body></body></html>`), "https://www2.hm.com/en_ca/productpage.1260555031.html");
+  assert.equal(r.available, false);
+});
+
+test("everything sold out → unavailable", () => {
+  const r = extractProduct(doc(`<html><head>${variants([
+    ["a-1", "Black", "S", "10", "OutOfStock"], ["a-2", "Black", "M", "10", "SoldOut"],
+  ])}</head><body></body></html>`), "https://shop.example/p/a");
+  assert.equal(r.available, false);
 });

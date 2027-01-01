@@ -4,7 +4,7 @@
 /**
  * @param url product URL
  * @param deps.fetchFn     fetch implementation
- * @param deps.parseHtml   async (html) => extractProduct result
+ * @param deps.parseHtml   async (html, url) => extractProduct result
  * @param deps.loadInTab   async (url) => rendered HTML string
  * @returns {Promise<{ok:true, price, currency, originalPrice, name, image, available, via} | {ok:false, error}>}
  */
@@ -16,7 +16,7 @@ export async function checkUrl(url, { fetchFn, parseHtml, loadInTab }) {
       return { ok: true, price: null, available: false, via: "fetch" };
     }
     if (res.ok) {
-      const r = await parseHtml(await res.text());
+      const r = await parseHtml(await res.text(), url);
       if (!r.blocked && r.price != null) return { ok: true, ...r, via: "fetch" };
       fetchNote = r.blocked ? "blocked" : "no price";
     } else {
@@ -27,7 +27,7 @@ export async function checkUrl(url, { fetchFn, parseHtml, loadInTab }) {
   }
 
   try {
-    const r = await parseHtml(await loadInTab(url));
+    const r = await parseHtml(await loadInTab(url), url);
     if (r.blocked) return { ok: false, error: `blocked by the store (fetch: ${fetchNote})` };
     if (r.price == null && r.available === false) return { ok: true, ...r, via: "tab" };
     if (r.price == null) return { ok: false, error: `no price found on the page (fetch: ${fetchNote})` };

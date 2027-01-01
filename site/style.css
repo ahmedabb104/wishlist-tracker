@@ -301,6 +301,8 @@ h1, h2, p { margin: 0; }
 
 .actions { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; }
 .actions .btn { flex: 1; padding: 0 8px; }
+.actions .btn-remove { flex: 0 0 auto; gap: 4px; padding: 0 10px; }
+.icon { width: 14px; height: 14px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .actions.confirm { flex-direction: column; gap: 4px; }
 .confirm-label { font-size: 13px; font-weight: 600; }
 .btn-row { display: flex; gap: 6px; }

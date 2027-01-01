@@ -31,7 +31,10 @@ function jsonLdBlocks(doc) {
   return blocks;
 }
 
-/** Products (Product / ProductGroup) in document order, each with its offers flattened. */
+/**
+ * Products (Product / ProductGroup) in document order, each with its offers flattened.
+ * Each offer keeps the variant (Product node) it belongs to, for colour/size matching.
+ */
 function findProducts(blocks) {
   const products = [];
   const visit = (node, depth) => {
@@ -39,15 +42,15 @@ function findProducts(blocks) {
     if (Array.isArray(node)) { node.forEach((n) => visit(n, depth + 1)); return; }
     if (hasType(node, "Product") || hasType(node, "ProductGroup")) {
       const offers = [];
-      const collect = (o, d) => {
+      const collect = (o, variant, d) => {
         if (!o || typeof o !== "object" || d > 6) return;
-        if (Array.isArray(o)) { o.forEach((x) => collect(x, d + 1)); return; }
-        if (o.price !== undefined || o.lowPrice !== undefined) offers.push(o);
-        if (o.offers) collect(o.offers, d + 1);
-        if (o.priceSpecification) collect(o.priceSpecification, d + 1);
+        if (Array.isArray(o)) { o.forEach((x) => collect(x, variant, d + 1)); return; }
+        if (o.price !== undefined || o.lowPrice !== undefined) offers.push({ offer: o, variant });
+        if (o.offers) collect(o.offers, variant, d + 1);
+        if (o.priceSpecification) collect(o.priceSpecification, variant, d + 1);
       };
-      collect(node.offers, 0);
-      if (node.hasVariant) for (const v of [].concat(node.hasVariant)) collect(v && v.offers, 0);
+      collect(node.offers, node, 0);
+      if (node.hasVariant) for (const v of [].concat(node.hasVariant)) if (v) collect(v.offers, v, 0);
       products.push({ node, offers });
       if (node.hasVariant) return; // variants already harvested
     }
@@ -99,24 +102,50 @@ function isBlocked(doc) {
   );
 }
 
+const OUT_OF_STOCK = /outofstock|discontinued|soldout/i;
+
+/** Alphanumeric pieces of the link (product / colour / size codes), e.g. "1260555031", "08". */
+function linkTokens(pageUrl) {
+  let u;
+  try { u = new URL(pageUrl); } catch { return []; }
+  const text = `${decodeURIComponent(u.pathname)} ${[...u.searchParams.values()].join(" ")}`.toLowerCase();
+  return [...new Set(text.split(/[^a-z0-9]+/).filter((t) => t.length >= 2))];
+}
+
+/** How many link tokens appear in a variant's identifiers. */
+function matchScore(c, tokens) {
+  const v = c.variant || {};
+  const hay = [v.sku, v.productID, v.mpn, v.gtin, v.gtin13, v.url, c.offer.url, c.offer.sku, v.color]
+    .filter((x) => typeof x === "string").join(" ").toLowerCase();
+  return tokens.reduce((n, t) => n + (hay.includes(t) ? 1 : 0), 0);
+}
+
 /**
+ * @param doc     parsed HTML document
+ * @param pageUrl the product link; used to pick the variant (colour) the link points at
  * @returns {{price:number|null, currency:string|null, originalPrice:number|null, name:string|null,
- *            image:string|null, available:boolean, blocked:boolean}}
+ *            image:string|null, available:boolean, blocked:boolean, stock:{inStock:number,total:number}}}
  */
-export function extractProduct(doc) {
+export function extractProduct(doc, pageUrl) {
   const blocked = isBlocked(doc);
   const products = findProducts(jsonLdBlocks(doc));
   const priceTexts = priceElementTexts(doc);
   const visibleAmounts = new Set(priceTexts.flatMap(parseAmounts));
 
-  // Candidate (product, offer) pairs in document order.
+  // Candidate offers in document order, scored by how well they match the link.
+  const tokens = linkTokens(pageUrl);
   const candidates = [];
-  for (const p of products) for (const o of p.offers) {
-    const price = offerPrice(o);
-    if (price !== null) candidates.push({ product: p.node, offer: o, price });
+  for (const p of products) for (const { offer, variant } of p.offers) {
+    const price = offerPrice(offer);
+    if (price !== null) candidates.push({ product: p.node, offer, variant, price });
   }
+  for (const c of candidates) c.score = matchScore(c, tokens);
+  const maxScore = Math.max(0, ...candidates.map((c) => c.score));
+  const minScore = Math.min(maxScore, ...candidates.map((c) => c.score));
+  const linked = maxScore > minScore ? candidates.find((c) => c.score === maxScore) : null;
 
-  let chosen = candidates.find((c) => visibleAmounts.has(c.price)) || candidates[0] || null;
+  // The variant the link points at; otherwise the offer whose price is on screen; otherwise the first.
+  const chosen = linked || candidates.find((c) => visibleAmounts.has(c.price)) || candidates[0] || null;
 
   let price = chosen ? chosen.price : null;
   let currency = chosen ? chosen.offer.priceCurrency || null : null;
@@ -138,8 +167,18 @@ export function extractProduct(doc) {
     }
   }
 
-  const availability = String((chosen && chosen.offer.availability) || "").toLowerCase();
-  const available = !/outofstock|discontinued|soldout/.test(availability);
+  // Available if any size is in stock: of the linked colour when the link names one, else of the
+  // chosen product. (Stores list one offer per colour+size, and the first is often sold out.)
+  // A single offer is one stock flag for the whole item; Aritzia's says OutOfStock for items it
+  // sells, so single flags are ignored and only per-size data can mark an item unavailable.
+  let group = candidates.filter((c) => c.product === (chosen && chosen.product));
+  if (linked) {
+    const colour = linked.variant && linked.variant.color;
+    group = colour ? group.filter((c) => c.variant && c.variant.color === colour) : [linked];
+  }
+  const inStock = group.filter((c) => !OUT_OF_STOCK.test(String(c.offer.availability || ""))).length;
+  const perSize = group.length >= 2;
+  const available = !perSize || inStock > 0;
 
   const name = (productNode && typeof productNode.name === "string" && productNode.name.trim()) || meta(doc, "og:title") || null;
   const image = firstImage(productNode && productNode.image) || meta(doc, "og:image") || null;
@@ -152,5 +191,6 @@ export function extractProduct(doc) {
     image,
     available,
     blocked,
+    stock: { inStock, total: group.length, trusted: perSize, labels: [...new Set(group.map((c) => String(c.offer.availability || "(none)").replace(/^https?:\/\/schema\.org\//, "")))] },
   };
 }

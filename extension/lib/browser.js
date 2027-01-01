@@ -63,9 +63,9 @@ async function ensureOffscreen() {
   await creatingOffscreen;
 }
 
-export async function parseHtml(html) {
+export async function parseHtml(html, url) {
   await ensureOffscreen();
-  const r = await chrome.runtime.sendMessage({ target: "offscreen", type: "extract", html });
+  const r = await chrome.runtime.sendMessage({ target: "offscreen", type: "extract", html, url });
   if (!r || r.error) throw new Error(r ? r.error : "offscreen parser did not answer");
   return r.result;
 }

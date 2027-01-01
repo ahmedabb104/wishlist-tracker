@@ -100,6 +100,18 @@ document.addEventListener("click", async (e) => {
   }
 });
 
+$("testLinkForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector("button");
+  const out = $("testLinkOut");
+  btn.disabled = true;
+  out.hidden = false;
+  out.textContent = "Checking… (up to a minute if it needs a background tab)";
+  const res = await send("testLink", { url: e.target.elements.url.value });
+  btn.disabled = false;
+  out.textContent = res.ok ? JSON.stringify(res.result, null, 2) : `Error: ${res.error}`;
+});
+
 $("copyLink").addEventListener("click", async () => {
   await navigator.clipboard.writeText($("pageLinkText").value);
   $("copyLink").textContent = "Copied ✓";

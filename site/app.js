@@ -112,6 +112,20 @@ function el(tag, attrs = {}, ...children) {
 }
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+
+// Small outline trash-bin icon, coloured by the button's text colour.
+function trashIcon() {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  for (const d of ["M4 7h16", "M10 11v6", "M14 11v6", "M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12", "M9 7V4h6v3"]) {
+    const p = document.createElementNS(SVG_NS, "path");
+    p.setAttribute("d", d);
+    svg.append(p);
+  }
+  return svg;
+}
 function sparkline(history) {
   const d = sparklinePath(history, { width: 100, height: 24 });
   if (!d) return null;
@@ -417,16 +431,20 @@ function itemCard(item) {
       );
     }
     actions.append(
-      el("button", {
-        type: "button",
-        class: "btn",
-        text: "Remove",
-        "aria-label": `Remove ${item.name || "item"}`,
-        onclick: () => {
-          confirming.add(item.id);
-          render();
+      el(
+        "button",
+        {
+          type: "button",
+          class: "btn btn-remove",
+          "aria-label": `Remove ${item.name || "item"}`,
+          onclick: () => {
+            confirming.add(item.id);
+            render();
+          },
         },
-      })
+        trashIcon(),
+        el("span", { text: "Remove" })
+      )
     );
   }
   body.append(actions);
