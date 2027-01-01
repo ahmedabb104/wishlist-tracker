@@ -22,7 +22,32 @@ chrome.runtime.onStartup.addListener(ensureAlarm);
 chrome.alarms.onAlarm.addListener((a) => { if (a.name === "tick") runTick({}); });
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 
+// Discord rejects bot requests that carry a browser User-Agent (403 "internal network error",
+// code 40333). fetch() can't set User-Agent, so a header rule rewrites it. tabIds: [TAB_ID_NONE]
+// limits it to requests not made by a tab (this extension's worker), so Discord open in a
+// normal tab is untouched. Session rules vanish on browser restart, so install on every start.
+const DISCORD_UA_RULE_ID = 1;
+const discordUaReady = chrome.declarativeNetRequest
+  .updateSessionRules({
+    removeRuleIds: [DISCORD_UA_RULE_ID],
+    addRules: [{
+      id: DISCORD_UA_RULE_ID,
+      priority: 1,
+      action: {
+        type: "modifyHeaders",
+        requestHeaders: [{ header: "User-Agent", operation: "set", value: "DiscordBot (https://github.com, 1.0)" }],
+      },
+      condition: {
+        urlFilter: "||discord.com/api/",
+        resourceTypes: ["xmlhttprequest", "other"],
+        tabIds: [chrome.tabs.TAB_ID_NONE],
+      },
+    }],
+  })
+  .catch((e) => log(`Couldn't install the Discord header rule: ${e.message}`));
+
 async function clients(settings) {
+  await discordUaReady;
   const discord = new Discord(settings.discordToken);
   const gist = new Gist(settings.githubToken, settings.gistId);
   if (!settings.botUserId) {
@@ -79,6 +104,7 @@ async function reportError(message) {
     const inRow = ((await localStore.get("errorsInRow")) || 0) + 1;
     await localStore.set("errorsInRow", inRow);
     if (inRow < 3) return;
+    await discordUaReady;
     const s = await getSettings();
     if (!s.discordToken || !s.statusChannelId) return;
     const last = await localStore.get("lastErrorPostAt");
@@ -91,6 +117,7 @@ async function reportError(message) {
 // ---------- options page actions ----------
 
 async function testConnection() {
+  await discordUaReady;
   const s = await getSettings();
   const lines = [];
   const ok = (t) => lines.push(`✅ ${t}`);
@@ -142,6 +169,7 @@ async function createGist() {
 }
 
 async function createPageLink() {
+  await discordUaReady;
   const s = await getSettings();
   if (!s.discordToken || !s.wishlistChannelId) throw new Error("Discord settings missing");
   if (!s.gistId) throw new Error("Gist ID missing");
