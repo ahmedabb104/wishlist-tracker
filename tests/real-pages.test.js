@@ -41,3 +41,21 @@ test("real raw (fetch) HTML: prices and original prices; Uniqlo needs the tab", 
   }
   assert.equal(read(snap("Uniqlo").fetchHtml, snap("Uniqlo").url).price, null);
 });
+
+// Gymshark (Shopify): structured data says $41 (rounded); the page and its data say $41.60, was $52.
+const GYMSHARK = new URL("./fixtures/gymshark.html", import.meta.url);
+test("real Gymshark page: cents price and compare-at original", { skip: !fs.existsSync(GYMSHARK) && "no fixture" }, () => {
+  const r = read(fs.readFileSync(GYMSHARK, "utf8"), "https://ca.gymshark.com/products/gymshark-vital-seamless-2-0-light-long-sleeve-top-ls-tops-green-aw25");
+  assert.equal(r.price, 41.6);
+  assert.equal(r.originalPrice, 52);
+  assert.equal(r.available, true);
+});
+
+const AMAZON = new URL("./fixtures/amazon.html", import.meta.url);
+test("real Amazon.ca page: $35.99, was $39.99", { skip: !fs.existsSync(AMAZON) && "no fixture" }, () => {
+  const r = read(fs.readFileSync(AMAZON, "utf8"), "https://www.amazon.ca/dp/B0CCCM25TZ");
+  assert.equal(r.price, 35.99);
+  assert.equal(r.originalPrice, 39.99);
+  assert.equal(r.currency, "CAD");
+  assert.ok(r.name && r.image);
+});

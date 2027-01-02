@@ -186,3 +186,52 @@ test("no sale → no original price even if a lower 'previous' number is nearby"
     ${inline({ price: 20, previousPrice: 15 })}</head><body></body></html>`));
   assert.equal(r.originalPrice, null);
 });
+
+test("structured data rounded to whole dollars → use the on-page price with cents (Gymshark)", () => {
+  const r = extractProduct(doc(`<html><head>${ld({ "@type": "ProductGroup", name: "Vital Top", hasVariant: [
+      { "@type": "Product", sku: "B4A8C", size: "s", offers: { price: 41, priceCurrency: "CAD", availability: "https://schema.org/OutOfStock" } },
+      { "@type": "Product", sku: "B4A8C", size: "m", offers: { price: 41, priceCurrency: "CAD", availability: "https://schema.org/InStock" } }] })}
+    ${inline({ product: { price: 41.6, compareAtPrice: 52, discountPercentage: 20 } })}</head>
+    <body><div data-testid="pdp-totalValue-read"><span>$41.60</span><span>$52</span></div><div class="product-current-price">$41.60</div></body></html>`));
+  assert.equal(r.price, 41.6);
+  assert.equal(r.originalPrice, 52);
+});
+
+test("a whole-dollar price stays whole when the page shows it that way", () => {
+  const r = extractProduct(doc(`<html><head>${ld({ "@type": "Product", name: "Tee", offers: { price: "28" } })}</head>
+    <body><div class="price">$28</div><div class="rec-price">$27.50</div><div class="rec-price">$9.99</div></body></html>`));
+  assert.equal(r.price, 28);
+});
+
+// ---------- Amazon (no schema.org product data) ----------
+
+const AMAZON_HTML = `<html><head><title>Dock : Amazon.ca</title></head><body>
+  <span id="productTitle"> Selore USB C Docking Station </span>
+  <img id="landingImage" data-old-hires="https://m.media-amazon.com/images/I/x._AC_SL1500_.jpg" src="https://m.media-amazon.com/images/I/x._SX300_.jpg">
+  <div id="corePrice_feature_div"><span class="a-price"><span class="a-offscreen">$35.99</span></span></div>
+  <div id="corePriceDisplay_desktop_feature_div"><span class="priceToPay"><span class="a-offscreen"></span></span>
+    <span class="basisPrice">List Price: <span class="a-price a-text-price" data-a-strike="true"><span class="a-offscreen">$39.99</span></span></span></div>
+  <input type="hidden" name="items[0.base][customerVisiblePrice][amount]" value="35.99">
+  <input type="hidden" name="items[0.base][customerVisiblePrice][currencyCode]" value="CAD">
+  <div id="availability"><span>In Stock</span></div>
+</body></html>`;
+
+test("Amazon: hidden price field, List Price strike-through, title, hi-res image", () => {
+  const r = extractProduct(doc(AMAZON_HTML), "https://www.amazon.ca/dp/B0CCCM25TZ");
+  assert.equal(r.price, 35.99);
+  assert.equal(r.currency, "CAD");
+  assert.equal(r.originalPrice, 39.99);
+  assert.equal(r.name, "Selore USB C Docking Station");
+  assert.equal(r.image, "https://m.media-amazon.com/images/I/x._AC_SL1500_.jpg");
+  assert.equal(r.available, true);
+});
+
+test("Amazon: currently unavailable", () => {
+  const r = extractProduct(doc(AMAZON_HTML.replace("In Stock", "Currently unavailable.")), "https://www.amazon.ca/dp/B0CCCM25TZ");
+  assert.equal(r.available, false);
+});
+
+test("the Amazon reader only runs on Amazon", () => {
+  const r = extractProduct(doc(AMAZON_HTML), "https://shop.example/p/1");
+  assert.equal(r.price, null);
+});

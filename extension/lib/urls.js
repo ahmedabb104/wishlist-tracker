@@ -68,6 +68,9 @@ const STORES = {
   "oakandfort.com": "Oak + Fort",
   "kotn.com": "Kotn",
   "wilfred.com": "Aritzia",
+  "amazon.ca": "Amazon",
+  "amazon.com": "Amazon",
+  "gymshark.com": "Gymshark",
 };
 
 const MULTI_PART_TLDS = new Set(["co.uk", "com.au", "co.nz", "co.jp", "com.mx", "com.br", "co.kr"]);
@@ -86,6 +89,10 @@ export function canonicalUrl(raw) {
   if (!u) return null;
   u.hash = "";
   u.hostname = u.hostname.toLowerCase();
+  // Amazon links carry long tracking tails; the ASIN (10 chars after /dp/) identifies the product
+  // and its variant, so reduce them to https://www.amazon.<tld>/dp/<ASIN>.
+  const asin = /(^|\.)amazon\./.test(u.hostname) && /\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?:[/?]|$)/i.exec(u.pathname + "/");
+  if (asin) return `https://${u.hostname}/dp/${asin[1].toUpperCase()}`;
   const kept = [...u.searchParams.entries()]
     .filter(([k]) => !TRACKING_PARAMS.some((re) => re.test(k)))
     .sort(([a, av], [b, bv]) => (a === b ? av.localeCompare(bv) : a.localeCompare(b)));

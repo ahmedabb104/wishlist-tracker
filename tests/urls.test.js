@@ -65,3 +65,12 @@ test("extractUrls finds links in Discord text, strips <> and trailing punctuatio
   );
   assert.deepEqual(extractUrls("no links here"), []);
 });
+
+test("Amazon links reduce to /dp/<ASIN>", () => {
+  assert.equal(
+    canonicalUrl("https://www.amazon.ca/Docking-Station-Monitors-Displayport-Charging/dp/B0CCCM25TZ/?_encoding=UTF8&pd_rd_w=GOSx3&content-id=amzn1.sym.9e2&pf_rd_p=9e2&th=1"),
+    "https://www.amazon.ca/dp/B0CCCM25TZ"
+  );
+  assert.equal(canonicalUrl("https://www.amazon.com/gp/product/B08N5WRWNW?psc=1"), "https://www.amazon.com/dp/B08N5WRWNW");
+  assert.equal(storeName("https://www.amazon.ca/dp/B0CCCM25TZ"), "Amazon");
+});

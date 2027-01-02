@@ -176,6 +176,40 @@ function matchScore(c, tokens) {
   return tokens.reduce((n, t) => n + (hay.includes(t) ? 1 : 0), 0);
 }
 
+// ---------- store-specific fallbacks (only for big stores without schema.org product data) ----------
+
+const isAmazon = (pageUrl) => {
+  try { return /(^|\.)amazon\.(com|ca|co\.uk|com\.au|de|fr|it|es|co\.jp|com\.mx)$/.test(new URL(pageUrl).hostname); } catch { return false; }
+};
+
+/** Amazon product pages: hidden price fields + the "List Price" strike-through. */
+function amazonProduct(doc) {
+  const val = (sel) => { const el = doc.querySelector(sel); return el ? (el.getAttribute("value") ?? el.textContent ?? "").trim() : ""; };
+  const amount = (sel) => { const a = parseAmounts(val(sel)); return a.length ? a[0] : null; };
+  const price =
+    toNumber(val('input[name*="customerVisiblePrice"][name*="amount"]')) ??
+    toNumber(val("#twister-plus-price-data-price")) ??
+    amount("#corePrice_feature_div .a-offscreen") ??
+    amount("#corePriceDisplay_desktop_feature_div .priceToPay .a-offscreen");
+  if (price === null) return null;
+  const listPrice =
+    amount("#corePriceDisplay_desktop_feature_div .basisPrice .a-offscreen") ??
+    amount('#corePriceDisplay_desktop_feature_div .a-price[data-a-strike="true"] .a-offscreen') ??
+    amount("#corePrice_feature_div .basisPrice .a-offscreen") ??
+    amount('#apex_desktop .a-price[data-a-strike="true"] .a-offscreen');
+  const title = doc.querySelector("#productTitle");
+  const img = doc.querySelector("#landingImage, #imgBlkFront");
+  const availability = val("#availability").toLowerCase();
+  return {
+    price,
+    currency: val('input[name*="customerVisiblePrice"][name*="currencyCode"]') || val("#attach-currency-of-preference") || null,
+    originalPrice: listPrice && listPrice > price && listPrice <= price * 5 ? listPrice : null,
+    name: title ? title.textContent.replace(/\s+/g, " ").trim() || null : null,
+    image: img ? img.getAttribute("data-old-hires") || img.getAttribute("src") || null : null,
+    available: !/currently unavailable|out of stock/.test(availability),
+  };
+}
+
 /**
  * @param doc     parsed HTML document
  * @param pageUrl the product link; used to pick the variant (colour) the link points at
@@ -184,6 +218,10 @@ function matchScore(c, tokens) {
  */
 export function extractProduct(doc, pageUrl) {
   const blocked = isBlocked(doc);
+  if (!blocked && isAmazon(pageUrl) && !doc.querySelector('script[type="application/ld+json"]')) {
+    const a = amazonProduct(doc);
+    if (a) return { ...a, currency: a.currency ? a.currency.toUpperCase() : null, blocked: false, stock: { inStock: a.available ? 1 : 0, total: 1, trusted: true, labels: [] } };
+  }
   const products = findProducts(jsonLdBlocks(doc));
   const priceTexts = priceElementTexts(doc);
   const visibleAmounts = new Set(priceTexts.flatMap(parseAmounts));
@@ -204,6 +242,17 @@ export function extractProduct(doc, pageUrl) {
   const chosen = linked || candidates.find((c) => visibleAmounts.has(c.price)) || candidates[0] || null;
 
   let price = chosen ? chosen.price : null;
+
+  // Some stores (Gymshark) round the structured-data price to whole dollars ($41 for $41.60).
+  // If the page shows the same price with cents, and never the whole-dollar price itself, use that.
+  if (price !== null && Number.isInteger(price) && !visibleAmounts.has(price)) {
+    const counts = new Map();
+    for (const v of priceTexts.flatMap(parseAmounts)) {
+      if (!Number.isInteger(v) && Math.abs(v - price) < 1) counts.set(v, (counts.get(v) || 0) + 1);
+    }
+    const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (best) price = best[0];
+  }
   let currency = chosen ? chosen.offer.priceCurrency || null : null;
   const productNode = chosen ? chosen.product : products[0] ? products[0].node : null;
 
