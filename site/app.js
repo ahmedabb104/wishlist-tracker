@@ -25,7 +25,7 @@ import {
 
 const REFRESH_MS = 5 * 60 * 1000; // unauthenticated GitHub API: 60 requests/hour per IP
 const STALE_ON_RETURN_MS = 60 * 1000;
-const CHIPS_MIN_ITEMS = 9; // chips appear when there are more than 8 items
+const CHIPS_MIN_STORES = 2; // store filter appears once the list has items from 2+ stores
 
 // ---------- storage (every access guarded) ----------
 const store = {
@@ -519,10 +519,10 @@ function renderControls(items) {
     btn.setAttribute("aria-pressed", String(btn.dataset.sort === prefs.sort));
   }
   ui.chips.textContent = "";
-  const showChips = items.length >= CHIPS_MIN_ITEMS;
+  const stores = storeCounts(items);
+  const showChips = stores.length >= CHIPS_MIN_STORES;
   ui.chips.hidden = !showChips;
   if (!showChips) return;
-  const stores = storeCounts(items);
   if (prefs.store !== "all" && !stores.some((s) => s.store === prefs.store)) prefs.store = "all";
   const chip = (value, label) =>
     el("button", {
@@ -555,7 +555,7 @@ function render() {
   renderControls(items);
 
   const filtered =
-    items.length >= CHIPS_MIN_ITEMS && prefs.store !== "all" ? items.filter((it) => (it.store || "Other") === prefs.store) : items;
+    storeCounts(items).length >= CHIPS_MIN_STORES && prefs.store !== "all" ? items.filter((it) => (it.store || "Other") === prefs.store) : items;
   const sorted = sortItems(filtered, prefs.sort);
 
   ui.grid.textContent = "";
